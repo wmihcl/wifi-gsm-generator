@@ -33,6 +33,7 @@ extern "C" void WFCProbePlantCommonBugs(void);
 extern "C" void WFCProbePlantAllSSIDBugs(void);
 extern "C" void WFCProbeDumpStorageOf(const char *className);
 #else
+void WFCInstallModernHooks(void);
 void WFCProbeDumpEnvironment(void);
 void WFCProbePlantCommonBugs(void);
 void WFCProbePlantAllSSIDBugs(void);
@@ -47,6 +48,7 @@ void WFCProbeDumpStorageOf(const char *className);
 #ifdef __cplusplus
 extern "C" {
 #endif
+void WFCInstallModernHooks(void);
 void WFCInstallPreferencesHooks(void);
 void WFCInstallCaptiveHooks(void);
 void WFCInstallStatusDomainHooks(void);
@@ -119,6 +121,19 @@ void WFCBootstrap(void) {
                 }
             }
 
+            // --- Runtime process gate: with the filter now covering every UI app
+            // (Classes=UIApplication) the tweak also lands in system daemons. Only
+            // UI apps, SpringBoard and Preferences may install hooks.
+            NSString *bid = [NSBundle mainBundle].bundleIdentifier ?: @"";
+            BOOL isSB      = [bid isEqualToString:@"com.apple.springboard"];
+            BOOL isPrefs   = [bid isEqualToString:@"com.apple.Preferences"];
+            BOOL isWifiApp = [bid rangeOfString:@"wifi" options:NSCaseInsensitiveSearch].location != NSNotFound;
+            BOOL isUserApp = bid.length > 0 && ![bid hasPrefix:@"com.apple."];
+            if (!(isSB || isPrefs || isWifiApp || isUserApp)) {
+                WFCLog(@"SKIP proc=%@ bid=%@ (not a UI app)", proc, bid);
+                return;
+            }
+
             WFCConfig *cfg = WFCConfigCurrent();
             WFCLogSetDiagnostic(cfg.diagnostic);
             WFCLog(@"CONFIG %@", cfg);
@@ -132,6 +147,12 @@ void WFCBootstrap(void) {
             // Ставим всегда: это единственный источник для сторонних приложений.
             WFCInstallCaptiveHooks();
             WFCLog(@"GROUP_INSTALLED Captive (CNCopyCurrentNetworkInfo)");
+
+            // --- Современный iOS (14+ … 26): NEHotspotNetwork.fetchCurrent +
+            // все WF*/CWF*-классы, найденные в процессе (имена меняются между
+            // версиями iOS — сканируем рантайм, а не фиксированный список).
+            WFCInstallModernHooks();
+            WFCLog(@"GROUP_INSTALLED Modern (NEHotspotNetwork + dynamic WF/CWF)");
 
             // --- Клиентский слой WiFiKit. Ставим, даже если enabled=NO:
             // WFCWire* сам проверит cfg.enabled, так что хуки «дремлют».

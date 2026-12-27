@@ -172,13 +172,17 @@ void WFCInstallPreferencesHooks(void) {
 
 void WFCInstallCaptiveHooks(void) {
     WFCGuardRunVoid(@"init.Captive", ^{
-        g_realCN = (WFC_CNCopyCurrentNetworkInfoFn)dlsym(RTLD_DEFAULT, "CNCopyCurrentNetworkInfo");
-        if (!g_realCN) {
+        void *sym = dlsym(RTLD_DEFAULT, "CNCopyCurrentNetworkInfo");
+        if (!sym) {
             void *sys = dlopen("/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration", RTLD_NOW);
-            if (sys) g_realCN = (WFC_CNCopyCurrentNetworkInfoFn)dlsym(sys, "CNCopyCurrentNetworkInfo");
+            if (sys) sym = dlsym(sys, "CNCopyCurrentNetworkInfo");
         }
-        
-        
+        if (!sym) {
+            WFCLogWarn(@"CaptiveNetwork: CNCopyCurrentNetworkInfo symbol not found");
+            return;
+        }
+        MSHookFunction(sym, (void *)WFC_CNCopyCurrentNetworkInfo_hook, (void **)&g_realCN);
+        WFCLog(@"HOOK CNCopyCurrentNetworkInfo @ %p", sym);
     });
 }
 

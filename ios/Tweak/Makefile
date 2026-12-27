@@ -21,6 +21,7 @@ WifiControl_FILES = \
     Core/WFCNetworkGuard.m \
     Hooks/WFCPreferencesHooks.m \
     Hooks/WFCProbe.m \
+    Hooks/WFCModernHooks.m \
     Hooks/WFCCStatusDomainHooks.xm \
     Hooks/WFCScanListHooks.xm \
     Hooks/WFCNetworkGuardHooks.xm \

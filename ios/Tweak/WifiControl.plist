@@ -14,6 +14,10 @@
 			<string>SpringBoard</string>
 			<string>Preferences</string>
 		</array>
+		<key>Classes</key>
+		<array>
+			<string>UIApplication</string>
+		</array>
 		<key>Mode</key>
 		<string>Any</string>
 	</dict>
