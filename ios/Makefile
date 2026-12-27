@@ -12,10 +12,16 @@
 export TARGET       = iphone:clang:latest:15.0
 export ARCHS        = arm64e arm64
 export PACKAGE_BUILDNAME = WifiControl
-# NB: модуль схемы `roothide` в этом Theos отсутствует (есть только rootless),
-# поэтому используем rootless-layout; рандомизацию jbroot обрабатывает WFCEnv.m
-export THEOS_PACKAGE_SCHEME = rootless
+# Two package schemes:
+#   make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless  (default, /var/jb, theos/theos)
+#   make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide  (needs roothide/theos; empty prefix)
+THEOS_PACKAGE_SCHEME ?= rootless
+export THEOS_PACKAGE_SCHEME
+ifeq ($(THEOS_PACKAGE_SCHEME),roothide)
+export THEOS_PACKAGE_INSTALL_PREFIX =
+else
 export THEOS_PACKAGE_INSTALL_PREFIX = /var/jb
+endif
 
 export DEBUG        = 0
 export THEOS_USE_NEW_ABI = 1
