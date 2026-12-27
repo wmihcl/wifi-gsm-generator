@@ -5,6 +5,7 @@
 приложения не падали от подмены.
 
 Проверено на: **iPhone11,8 (iPhone XR), iOS 17.5.1, dopamine roothide, arm64e**.
+Деплой-таргет: **iOS 14.0+** (`TARGET=iphone:clang:latest:14.0`, `Depends: firmware (>= 14.0)`); классы, которых нет в версии (напр. `STWifiStatusDomainData` — iOS 16+), пропускаются по `WFCAnyClassExists`.
 Тесты на устройстве: **94 passed, 0 failed**.
 
 ---
