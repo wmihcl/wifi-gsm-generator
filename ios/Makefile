@@ -9,7 +9,7 @@
 # пути внутри dylib НЕ хардкодятся — динамический резолв jbroot (см. WFCEnv.m).
 #
 
-export TARGET       = iphone:clang:latest:15.0
+export TARGET       = iphone:clang:latest:14.0
 export ARCHS        = arm64e arm64
 export PACKAGE_BUILDNAME = WifiControl
 # Two package schemes:

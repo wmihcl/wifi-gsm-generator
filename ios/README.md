@@ -185,7 +185,7 @@ Logos по умолчанию линкует фреймворк. В ellekit ег
 
 - `$THEOS_PACKAGE_SCHEME=roothide` ломает Theos (схемы нет) → `rootless`.
 - `-DDEBUG` уже приходит от Theos → не дублировать.
-- Xcode 27 SDK не собирает armv7 → `TARGET=iphone:clang:latest:15.0`.
+- Xcode 27 SDK не собирает armv7; деплой-таргет — iOS 14.0 (`TARGET=iphone:clang:latest:14.0`).
 - `CNCopyCurrentNetworkInfo` нет в `.tbd` → `-Wl,-undefined,dynamic_lookup`.
 
 ---

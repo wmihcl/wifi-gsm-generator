@@ -2,6 +2,7 @@ Package: com.wifigsmgen.ios
 Name: Wi-Fi Control
 Version: 0.1.0
 Architecture: iphoneos-arm64e
+Depends: firmware (>= 14.0), mobilesubstrate | ellekit
 Description: Display-level Wi-Fi spoofing (SSID/BSSID/security), scan-list spoofing and cell tower emulation for Dopamine/roothide. Layer-based, fail-safe, no hardcoded secrets.
 Maintainer: wificontrol
 Author: wificontrol
