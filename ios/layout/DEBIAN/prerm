@@ -1,0 +1,5 @@
+#!/bin/sh
+# При удалении: выключаем твик и глушим Preferences, чтобы backup-хуки не мешали.
+set +e
+killall -9 Preferences 2>/dev/null
+exit 0

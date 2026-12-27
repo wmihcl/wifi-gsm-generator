@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      Мини-демон для диагностики: раз в 15 секунд выгружает частоту
+      нарушений в /var/mobile/Library/Logs/WifiControl.diag.
+      Отключён по умолчанию (Disabled = true) — включается через
+      launchctl load -w только когда нужен.
+    -->
+    <key>Label</key>
+    <string>com.wificontrol.diag</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>tail -n +1 -f /var/jb/var/mobile/Library/Logs/WifiControl.log | grep --line-buffered -E "DIAG|GUARD|MIRROR_MISMATCH" >> /var/jb/var/mobile/Library/Logs/WifiControl.diag</string>
+    </array>
+    <key>RunAtLoad</key>
+    <false/>
+    <key>KeepAlive</key>
+    <false/>
+</dict>
+</plist>

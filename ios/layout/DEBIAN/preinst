@@ -1,0 +1,10 @@
+#!/bin/sh
+# Гарантируем каталоги данных твика. roothide: пишем в jbroot-var/mobile,
+# т.к. rootfs-/var/mobile может быть недоступен для записи до respring.
+set -e
+mkdir -p /var/mobile/Library/WifiControl/cache
+mkdir -p /var/mobile/Library/Logs
+chmod 0755 /var/mobile/Library/WifiControl
+chmod 0755 /var/mobile/Library/WifiControl/cache
+chmod 0755 /var/mobile/Library/Logs
+exit 0

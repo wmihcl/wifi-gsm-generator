@@ -1,0 +1,24 @@
+#!/bin/sh
+set +e
+
+# Маркер bootstrap — по нему WFCEnv находит функциональный jbroot
+# при рандомизации пути (.jbroot-XXXX). Содержит реальный путь к jbroot.
+if [ -d /var/jb/usr/lib/TweakInject ]; then
+  mkdir -p /var/jb/var/mobile/Library/WifiControl
+  echo "$(cd /var/jb && cd .. && pwd)" > /var/jb/var/mobile/Library/WifiControl/.bootstrap 2>/dev/null || true
+fi
+
+# Права: лог и конфиг должны читаться Preferences/SpringBoard (они идут как _user)
+chmod -R 0755 /var/jb/var/mobile/Library/WifiControl 2>/dev/null
+chmod -R 0755 /var/jb/var/mobile/Library/Logs 2>/dev/null
+chmod 0644 /var/jb/var/mobile/Library/WifiControl/*.json 2>/dev/null
+
+# Обновить иконку приложения
+if command -v uicache >/dev/null 2>&1; then
+  uicache -a >/dev/null 2>&1 || true
+fi
+
+# Перезапускаем Preferences, чтобы подхватились хуки (SpringBoard пока не трогаем)
+killall -9 Preferences 2>/dev/null
+
+exit 0
