@@ -1,0 +1,58 @@
+name: build
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build-rootless:
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: Install deps
+        run: brew install ldid xz
+      - name: Install SDK
+        run: |
+          mkdir -p "$HOME/theos/sdks"
+          curl -L https://github.com/theos/sdks/archive/master.zip -o master.zip
+          unzip -q master.zip
+          mv sdks-master/*.sdk "$HOME/theos/sdks/"
+          rm -rf master.zip sdks-master
+      - name: Build (rootless)
+        run: |
+          export THEOS="$HOME/theos"
+          make -C ios package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wifi-gsm-generator_rootless_deb
+          path: ios/packages/*.deb
+          if-no-files-found: error
+
+  build-roothide:
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup roothide Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/roothide/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: Install deps
+        run: brew install ldid xz
+      - name: Install SDK
+        run: |
+          mkdir -p "$HOME/theos/sdks"
+          curl -L https://github.com/theos/sdks/archive/master.zip -o master.zip
+          unzip -q master.zip
+          mv sdks-master/*.sdk "$HOME/theos/sdks/"
+          rm -rf master.zip sdks-master
+      - name: Build (roothide)
+        run: |
+          export THEOS="$HOME/theos"
+          make -C ios package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wifi-gsm-generator_roothide_deb
+          path: ios/packages/*.deb
+          if-no-files-found: error
